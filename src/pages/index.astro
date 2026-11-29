@@ -8,17 +8,36 @@ import PostList from '@/components/PostList.astro'
 import PostFeed from '@/islands/PostFeed.vue'
 import site from '@/data/site.json'
 import { getPublishedPosts, paginate } from '@/lib/posts'
-import { listingUrl } from '@/lib/urls'
+import { absoluteImageUrl, authorPerson } from '@/lib/seo'
+import { listingUrl, url } from '@/lib/urls'
 import '@/styles/home.css'
 
 const home = await getEntry('home', 'index')
 if (!home) throw new Error('Missing src/content/home/index.md')
 const { Content: Bio } = await render(home)
 const pages = paginate(await getPublishedPosts())
-const { name, title, picture, description } = home.data
+const { name, title, picture, shareImage, description } = home.data
+
+const homeUrl = new URL(url('/'), Astro.site).href
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      ...authorPerson(homeUrl),
+      ...(picture && { image: await absoluteImageUrl(picture, Astro.site, { width: 640, height: 800 }) }),
+    },
+    { '@type': 'WebSite', name: site.title, url: homeUrl, description: site.description },
+  ],
+}
 ---
 
-<BaseLayout title={title} description={description ?? site.description} image={picture}>
+<BaseLayout
+  title={title}
+  description={description ?? site.description}
+  image={shareImage ?? picture}
+  imageAlt={name ?? title}
+  jsonLd={jsonLd}
+>
   <section
     data-hero
     class="@container grid min-h-[calc(100svh-6.5rem)] content-center justify-items-center gap-10 border-b border-border pb-16 text-center lg:grid-cols-[1fr_auto] lg:items-start lg:justify-items-start lg:gap-x-14 lg:text-left"

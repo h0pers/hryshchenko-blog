@@ -4,6 +4,8 @@
   "author": "Dmytro Hryshchenko",
   "email": "dmytrohryshchenkowork@gmail.com",
   "favicon": "../assets/site/favicon.png",
+  "shareImage": "",
+  "twitter": "",
   "links": [
     {
       "label": "GitHub",

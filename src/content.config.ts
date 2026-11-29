@@ -29,6 +29,8 @@ const home = defineCollection({
       title: z.string(),
       name: z.string().optional(),
       picture: image().optional(),
+      // Social-preview image; falls back to the picture.
+      shareImage: image().optional(),
       description: z.string().optional(),
     }),
 })
