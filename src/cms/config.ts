@@ -7,6 +7,9 @@ import type { CmsConfig } from '@sveltia/cms'
 // stored values are the ../../assets/... paths Astro's image() schema expects.
 const BLOG_MEDIA = '../../assets/blog'
 const HOME_MEDIA = '../../assets/home'
+// Site settings live in src/data/site.json, one level up from src/assets/;
+// src/lib/site-images.js resolves these paths at build time.
+const SITE_MEDIA = '../assets/site'
 
 export function cmsConfig(siteUrl: string): CmsConfig {
   return {
@@ -97,6 +100,13 @@ export function cmsConfig(siteUrl: string): CmsConfig {
                 widget: 'text',
                 required: false,
               },
+              {
+                name: 'shareImage',
+                label: 'Share image',
+                widget: 'image',
+                required: false,
+                hint: 'Shown when the home page is shared on social media (1200×630). Defaults to the picture.',
+              },
               { name: 'body', label: 'Bio', widget: 'markdown', required: false },
             ],
           },
@@ -105,11 +115,35 @@ export function cmsConfig(siteUrl: string): CmsConfig {
             label: 'Site settings',
             file: 'src/data/site.json',
             format: 'json',
+            media_folder: SITE_MEDIA,
+            public_folder: SITE_MEDIA,
             fields: [
               { name: 'title', label: 'Site title', widget: 'string', hint: 'Used for RSS and social previews.' },
               { name: 'description', label: 'Site description', widget: 'string' },
               { name: 'author', label: 'Author', widget: 'string' },
               { name: 'email', label: 'Contact email', widget: 'string', required: false },
+              {
+                name: 'favicon',
+                label: 'Favicon',
+                widget: 'image',
+                accept: 'image/png,image/jpeg,image/webp',
+                hint: 'Square image, at least 512×512. Browser tab, home-screen and feed-reader icons are generated from it.',
+              },
+              {
+                name: 'shareImage',
+                label: 'Default share image',
+                widget: 'image',
+                required: false,
+                accept: 'image/png,image/jpeg,image/webp',
+                hint: 'Social-media preview for pages without their own image (1200×630). Posts without a hero image share without one.',
+              },
+              {
+                name: 'twitter',
+                label: 'X (Twitter) handle',
+                widget: 'string',
+                required: false,
+                hint: 'e.g. @name. Added to X/Twitter cards.',
+              },
               {
                 name: 'links',
                 label: 'Footer links',

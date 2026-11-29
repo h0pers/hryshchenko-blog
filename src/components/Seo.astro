@@ -1,31 +1,52 @@
 ---
-// Page title plus description, canonical, Open Graph and Twitter tags.
-// Replaces wagtail-metadata's {% meta_tags %}; the share image is cropped
-// to 1200x630 like the old WAGTAILMETADATA_IMAGE_FILTER.
+// Page title plus description, canonical, Open Graph, Twitter tags and
+// optional JSON-LD. Replaces wagtail-metadata's {% meta_tags %}; the share
+// image is cropped to 1200x630 like the old WAGTAILMETADATA_IMAGE_FILTER.
 import type { ImageMetadata } from 'astro'
-import { getImage } from 'astro:assets'
 import site from '@/data/site.json'
+import { defaultShareImage, shareImageUrl, twitterHandle } from '@/lib/seo'
+import { url } from '@/lib/urls'
 
 interface Props {
   title: string
   description?: string
   image?: ImageMetadata
+  /** Alt text for the share image; defaults to the title. */
+  imageAlt?: string
   type?: 'website' | 'article'
   publishedTime?: Date
+  tags?: string[]
+  /** Keep the page out of search results. */
+  noindex?: boolean
+  /** schema.org structured data, rendered as application/ld+json. */
+  jsonLd?: Record<string, unknown>
 }
 
-const { title, description, image, type = 'website', publishedTime } = Astro.props
+const {
+  title,
+  description,
+  image,
+  imageAlt = title,
+  type = 'website',
+  publishedTime,
+  tags = [],
+  noindex = false,
+  jsonLd,
+} = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const ogImage = image
-  ? await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
-  : undefined
-const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site).href : undefined
+// Articles share only their own hero image; other pages fall back to the
+// Site settings default.
+const shareImage = image ?? (type === 'website' ? defaultShareImage() : undefined)
+const ogImageUrl = shareImage ? await shareImageUrl(shareImage, Astro.site) : undefined
+const twitter = twitterHandle()
 ---
 
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
+{noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonical} />
 <meta property="og:site_name" content={site.title} />
+<meta property="og:locale" content="en_US" />
 <meta property="og:type" content={type} />
 <meta property="og:title" content={title} />
 <meta property="og:url" content={canonical} />
@@ -35,10 +56,23 @@ const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site).href : undefined
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
   </>
 )}
-{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{type === 'article' && (
+  <>
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    <meta property="article:author" content={new URL(url('/'), Astro.site).href} />
+    {tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+  </>
+)}
 <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+{twitter && <meta name="twitter:site" content={twitter} />}
+{twitter && <meta name="twitter:creator" content={twitter} />}
 <meta name="twitter:title" content={title} />
 {description && <meta name="twitter:description" content={description} />}
 {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+{ogImageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}

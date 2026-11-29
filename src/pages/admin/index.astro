@@ -1,6 +1,9 @@
 ---
 // Sveltia CMS admin at /admin/. A bare page on purpose: no site layout or
 // styles, so nothing interferes with the CMS app, which mounts on <body>.
+import { getFaviconSet } from '@/lib/site-images'
+
+const { icon } = await getFaviconSet()
 ---
 
 <!doctype html>
@@ -10,6 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>hryshchenko - admin</title>
+    <link rel="icon" type="image/png" sizes="32x32" href={icon.src} />
   </head>
   <body>
     <script>

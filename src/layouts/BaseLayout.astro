@@ -6,12 +6,14 @@ import Seo from '@/components/Seo.astro'
 import RssLink from '@/islands/RssLink.vue'
 import ThemeToggle from '@/islands/ThemeToggle.vue'
 import site from '@/data/site.json'
+import { getFaviconSet } from '@/lib/site-images'
 import { feedUrl, url } from '@/lib/urls'
 import '@/styles/style.css'
 
 type Props = ComponentProps<typeof Seo>
 
 const year = new Date().getFullYear()
+const favicon = await getFaviconSet()
 ---
 
 <!doctype html>
@@ -20,6 +22,9 @@ const year = new Date().getFullYear()
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Seo {...Astro.props} />
+    <link rel="icon" type="image/png" sizes="32x32" href={favicon.icon.src} />
+    <link rel="apple-touch-icon" sizes="180x180" href={favicon.appleTouch.src} />
+    <link rel="manifest" href={url('/site.webmanifest')} />
     <link rel="alternate" type="application/rss+xml" title="RSS" href={feedUrl} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <script is:inline>
