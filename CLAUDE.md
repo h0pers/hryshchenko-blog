@@ -20,7 +20,7 @@ There is no test suite; CI (`.github/workflows/pages.yml`) runs `format:check`, 
 Static Astro site deployed to GitHub Pages. It replaced a Django + Wagtail app (removed; see git history before the Astro migration), keeping its design, URLs (`/blog/<slug>/`, `/blog/rss.xml`) and Vue islands.
 
 - `src/content.config.ts` — content collections: `blog` (one Markdown file per post, file name = slug) and `home` (single `src/content/home/index.md`: name, picture, bio).
-- `src/data/site.json` — site title, author, email, footer links (formerly Wagtail `SiteSettings`).
+- `src/data/site.json` — site title, author, email, favicon, footer links (formerly Wagtail `SiteSettings`). Its image paths are relative to the JSON file (`../assets/site/...`) and are resolved by `src/lib/site-images.js` (`resolveSiteImage()`), since site.json is not a content collection. `getFaviconSet()` generates the 32/180/192/512 PNGs used by `BaseLayout`, the admin page, `/site.webmanifest` and the RSS channel `<image>`. Favicon uploads are raster only: Astro does not rasterize SVG by default.
 - `src/lib/posts.js` — `getPublishedPosts()` (drops drafts and future-dated posts, newest first) and `paginate()` with `POSTS_PER_PAGE`. Always use these rather than `getCollection('blog')` directly.
 - `src/lib/urls.js` — every internal link must go through `url()` / `postUrl()` / `listingUrl()` so the configured `base` is applied (the site may be served from `/<repo>/`).
 - Listing: `pages/index.astro` renders page 1, `pages/page/[page].astro` renders pages 2..N. `PostList.astro` puts the next page URL in `data-next-page`; the `PostFeed.vue` island fetches that page and appends its `[data-post-card]` elements (infinite scroll). Keep those data attributes intact.
