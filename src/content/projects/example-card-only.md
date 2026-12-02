@@ -4,17 +4,10 @@ summary: An example entry without a case study, so it shows as a card linking to
 tech:
   - Vue
   - Tailwind CSS
-role: ''
 status: maintained
 startDate: 2024-06-01
 endDate: 2024-11-01
-repoUrl: ''
 liveUrl: https://example.com/
-cover: ''
-coverAlt: ''
 featured: false
-order: null
 draft: false
-seoTitle: ''
-description: ''
 ---

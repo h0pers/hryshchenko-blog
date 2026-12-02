@@ -25,6 +25,9 @@ export function cmsConfig(siteUrl: string): CmsConfig {
       // write on this repository only); GitHub OAuth would need a proxy server.
       auth_methods: ['token'],
     },
+    // Leave empty optional fields out of the frontmatter: the Astro schemas use
+    // .optional(), which rejects '' and null (e.g. repoUrl: '' fails z.url()).
+    output: { omit_empty_optional_fields: true },
     // Fallback for media not covered by a collection; every collection below
     // stores images under src/assets/ so Astro optimizes them.
     media_folder: 'public/uploads',
