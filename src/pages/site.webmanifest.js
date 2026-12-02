@@ -1,6 +1,6 @@
 // Web app manifest at /site.webmanifest: name and icons for "Add to Home
 // Screen" on Android. Icons are generated from the Site settings favicon.
-import site from '@/data/site.json'
+import site from '@/lib/site'
 import { getFaviconSet } from '@/lib/site-images'
 import { url } from '@/lib/urls'
 

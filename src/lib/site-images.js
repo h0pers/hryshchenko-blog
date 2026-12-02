@@ -3,7 +3,7 @@
 // image() schema can't resolve its paths; this module does it by globbing
 // src/assets/site/ and matching the stored path, which is relative to site.json.
 import { getImage } from 'astro:assets'
-import site from '@/data/site.json'
+import site from '@/lib/site'
 
 const images = import.meta.glob('/src/assets/site/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' })
 

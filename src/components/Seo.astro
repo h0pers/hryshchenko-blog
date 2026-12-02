@@ -3,7 +3,7 @@
 // optional JSON-LD. Replaces wagtail-metadata's {% meta_tags %}; the share
 // image is cropped to 1200x630 like the old WAGTAILMETADATA_IMAGE_FILTER.
 import type { ImageMetadata } from 'astro'
-import site from '@/data/site.json'
+import site from '@/lib/site'
 import { defaultShareImage, shareImageUrl, twitterHandle } from '@/lib/seo'
 import { url } from '@/lib/urls'
 

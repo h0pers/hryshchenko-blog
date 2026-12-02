@@ -1,6 +1,6 @@
 // Helpers shared by Seo.astro and the pages that add JSON-LD.
 import { getImage } from 'astro:assets'
-import site from '@/data/site.json'
+import site from '@/lib/site'
 import { resolveSiteImage } from '@/lib/site-images'
 
 /** Absolute URL of a resized/cropped image, for meta tags and JSON-LD. */
