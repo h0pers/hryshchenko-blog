@@ -6,14 +6,32 @@ import Seo from '@/components/Seo.astro'
 import RssLink from '@/islands/RssLink.vue'
 import ThemeToggle from '@/islands/ThemeToggle.vue'
 import site from '@/data/site.json'
+import { getPublishedProjects } from '@/lib/projects'
 import { getFaviconSet } from '@/lib/site-images'
-import { feedUrl, url } from '@/lib/urls'
+import { feedUrl, projectsUrl, url } from '@/lib/urls'
 import '@/styles/style.css'
 
 type Props = ComponentProps<typeof Seo>
 
 const year = new Date().getFullYear()
 const favicon = await getFaviconSet()
+
+// Header nav. Projects is hidden until at least one project is published.
+// Writing is hidden below 360px (`narrow: false`), where it would collide
+// with the logo, which links to the same page.
+// `path` is the pathname without the configured base, e.g. "/projects/".
+const path = Astro.url.pathname.slice(url('/').length - 1)
+const nav = [
+  {
+    label: 'Writing',
+    href: `${url('/')}#writing`,
+    current: path === '/' || /^\/(page|blog)\//.test(path),
+    narrow: false,
+  },
+  ...((await getPublishedProjects()).length
+    ? [{ label: 'Projects', href: projectsUrl, current: path.startsWith('/projects/') }]
+    : []),
+]
 ---
 
 <!doctype html>
@@ -68,11 +86,28 @@ const favicon = await getFaviconSet()
       <span class="page-loader-square"></span>
     </div>
     <header class="sticky top-0 z-40 border-b border-border bg-background">
-      <div class="mx-auto flex h-14 w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl items-center justify-between px-4 sm:px-6">
+      <!-- min-h + flex-wrap: one 56px row normally; wraps instead of
+           overflowing sideways when text is enlarged. -->
+      <div class="mx-auto flex min-h-14 w-full max-w-3xl xl:max-w-5xl 2xl:max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-1 sm:px-6">
         <a href={url('/')} class="font-display text-lg font-semibold tracking-tight">
           hryshchenko
         </a>
         <div class="flex items-center gap-1">
+          <nav aria-label="Main" class="mr-2 sm:mr-4">
+            <ul class="flex items-center gap-4 whitespace-nowrap text-sm sm:gap-6">
+              {nav.map((item) => (
+                <li class={item.narrow === false ? 'max-[359px]:hidden' : undefined}>
+                  <a
+                    href={item.href}
+                    aria-current={item.current ? 'page' : undefined}
+                    class="flex min-h-11 items-center text-muted-foreground underline-offset-4 transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <RssLink url={url('/subscribe/')} />
           <div class="size-9">
             <ThemeToggle client:only="vue" />
@@ -90,7 +125,7 @@ const favicon = await getFaviconSet()
         </span>
         <span class="flex flex-wrap items-center gap-x-6 gap-y-2">
           {site.email && (
-            <a href={`mailto:${site.email}`} class="underline-offset-4 hover:underline">
+            <a href={`mailto:${site.email}`} class="wrap-anywhere underline-offset-4 hover:underline">
               {site.email}
             </a>
           )}

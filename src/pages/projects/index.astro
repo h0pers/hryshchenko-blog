@@ -1,0 +1,40 @@
+---
+// Project listing at /projects/. Small by design, so no pagination.
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ProjectList from '@/components/ProjectList.astro'
+import { getPublishedProjects, projectSchema } from '@/lib/projects'
+import { authorPerson } from '@/lib/seo'
+import { url } from '@/lib/urls'
+
+const projects = await getPublishedProjects()
+const title = 'Projects'
+const description = 'A few things I have built, and what I learned building them.'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  author: authorPerson(new URL(url('/'), Astro.site).href),
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: projectSchema(project, Astro.site),
+    })),
+  },
+}
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd} noindex={projects.length === 0}>
+  <header>
+    <h1 class="font-display text-4xl font-bold leading-tight tracking-tighter">{title}</h1>
+    <p class="mt-6 max-w-xl leading-relaxed text-muted-foreground">{description}</p>
+  </header>
+  <section class="mt-6">
+    <ProjectList projects={projects} />
+  </section>
+</BaseLayout>

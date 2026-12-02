@@ -24,7 +24,7 @@ const { posts, page, nextUrl } = Astro.props
 ---
 
 <BaseLayout title={`Writing - page ${page}`} description={site.description}>
-  <h2 class="text-xs font-medium uppercase tracking-widest text-muted-foreground">Writing</h2>
+  <h1 class="font-display text-3xl font-bold tracking-tighter">Writing</h1>
   <PostList posts={posts} nextUrl={nextUrl} />
   {nextUrl && (
     <a href={nextUrl} class="mt-6 inline-block text-sm underline-offset-4 hover:underline">

@@ -35,4 +35,33 @@ const home = defineCollection({
     }),
 })
 
-export const collections = { blog, home }
+// One Markdown file per project: src/content/projects/<slug>.md. The body is
+// the optional case study; only projects with one get /projects/<slug>/
+// (see hasCaseStudy() in src/lib/projects.js).
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      // Shown on the card; also the fallback SEO description.
+      summary: z.string().max(280),
+      tech: z.array(z.string()).default([]),
+      role: z.string().optional(),
+      status: z.enum(['active', 'maintained', 'archived']),
+      startDate: z.coerce.date().optional(),
+      // Empty means ongoing ("present").
+      endDate: z.coerce.date().optional(),
+      repoUrl: z.url().optional(),
+      liveUrl: z.url().optional(),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      featured: z.boolean().default(false),
+      // Lower numbers first; projects without one sort after those with one.
+      order: z.number().int().optional(),
+      seoTitle: z.string().optional(),
+      description: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+})
+
+export const collections = { blog, home, projects }
