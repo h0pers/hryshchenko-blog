@@ -11,7 +11,7 @@ startDate: 2025-03-01
 repoUrl: https://github.com/example/example-project
 featured: true
 order: 1
-draft: false
+draft: true
 ---
 
 ## Problem
