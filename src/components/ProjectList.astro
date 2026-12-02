@@ -1,0 +1,100 @@
+---
+// Project cards for /projects/, in the visual language of PostList.astro.
+// The title links to the case study when there is one, otherwise to the live
+// site or the repository. Every card has a 16:9 thumbnail: the cover, or a
+// monogram placeholder, so the list keeps one rhythm. The thumbnail is not a
+// link (the title and "Case study" already are).
+import type { CollectionEntry } from 'astro:content'
+import { Image } from 'astro:assets'
+import { ArrowRight } from 'lucide-vue-next'
+import ExternalLink from '@/components/ExternalLink.astro'
+import { STATUS_LABELS, hasCaseStudy, techTag } from '@/lib/projects'
+import { formatPeriod, projectUrl } from '@/lib/urls'
+
+interface Props {
+  projects: CollectionEntry<'projects'>[]
+}
+
+const { projects } = Astro.props
+const linkClass = 'underline-offset-4 hover:underline'
+// Card actions: 20px-tall text with a 44px hit area and room for the focus
+// ring at the sides; the negative margins keep the padding out of the layout.
+const actionClass = `${linkClass} -mx-1 -my-3 px-1 py-3`
+// Thumbnail column: full width above the text on phones, a right-hand column
+// from `sm` up. Keep `sizes` in sync with the grid columns below.
+const thumbSizes = '(min-width: 1024px) 18rem, (min-width: 640px) 14rem, 100vw'
+---
+
+<ul class="divide-y divide-border">
+  {projects.map((project) => {
+    const { title, summary, tech, status, startDate, endDate, repoUrl, liveUrl, cover, coverAlt } = project.data
+    const caseStudy = hasCaseStudy(project) ? projectUrl(project) : undefined
+    const titleHref = caseStudy ?? liveUrl ?? repoUrl
+    const period = formatPeriod(startDate, endDate)
+    return (
+      <li>
+        <article class="grid gap-6 py-10 sm:grid-cols-[minmax(0,1fr)_14rem] sm:gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="aspect-video overflow-hidden sm:col-start-2 sm:row-start-1">
+            {cover ? (
+              <Image
+                src={cover}
+                alt={coverAlt ?? ''}
+                width={960}
+                height={540}
+                widths={[320, 640, 960]}
+                sizes={thumbSizes}
+                fit="cover"
+                class="size-full object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                class="flex size-full items-center justify-center border border-border bg-muted font-display text-5xl font-bold tracking-tighter text-muted-foreground select-none"
+              >
+                {title.trim().charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div class="sm:col-start-1 sm:row-start-1">
+            <h2 class="font-display text-2xl font-semibold tracking-tight">
+              {caseStudy ? (
+                <a href={caseStudy} class={linkClass}>
+                  {title}
+                </a>
+              ) : titleHref ? (
+                <ExternalLink href={titleHref} class={linkClass} label={title} />
+              ) : (
+                title
+              )}
+            </h2>
+            <p class="mt-1.5 text-sm text-muted-foreground">
+              {STATUS_LABELS[status]}
+              {period && <> &middot; {period}</>}
+            </p>
+            <p class="mt-3 leading-relaxed text-muted-foreground">{summary}</p>
+            {tech.length > 0 && (
+              <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Tech">
+                {tech.map((item) => (
+                  <li class="whitespace-nowrap">#{techTag(item)}</li>
+                ))}
+              </ul>
+            )}
+            {(caseStudy || repoUrl || liveUrl) && (
+              <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
+                {caseStudy && (
+                  <a href={caseStudy} class={actionClass}>
+                    Case study
+                    <ArrowRight aria-hidden="true" class="ml-1 inline-block size-[0.9em] align-[-0.1em]" />
+                  </a>
+                )}
+                {liveUrl && <ExternalLink href={liveUrl} class={actionClass} label="Live site" />}
+                {repoUrl && <ExternalLink href={repoUrl} class={actionClass} label="Source code" />}
+              </p>
+            )}
+          </div>
+        </article>
+      </li>
+    )
+  })}
+  {projects.length === 0 && <li class="py-10 text-muted-foreground">No projects yet.</li>}
+</ul>

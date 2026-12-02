@@ -1,0 +1,30 @@
+---
+// A link that opens in a new tab: shows the external-link icon and tells
+// screen-reader users that a new tab opens. The icon is kept on the same line
+// as the label's last word, so it never wraps alone. Lucide icons render to
+// static SVG here (no client directive), like RssLink.
+import { ArrowUpRight } from 'lucide-vue-next'
+
+interface Props {
+  href: string
+  label: string
+  class?: string
+}
+
+const { href, label, class: className } = Astro.props
+const words = label.trim().split(/\s+/)
+const last = words.pop()
+const head = words.length ? `${words.join(' ')} ` : ''
+// Same size and 4px gap as the internal-link arrows in ProjectList and the
+// case-study page.
+const iconClass = 'ml-1 inline-block size-[0.9em] align-[-0.1em]'
+---
+
+<a href={href} target="_blank" rel="noopener" class={className}>
+  {head}
+  <span class="whitespace-nowrap">
+    {last}
+    <ArrowUpRight aria-hidden="true" class={iconClass} />
+  </span>
+  <span class="sr-only">{' (opens in new tab)'}</span>
+</a>

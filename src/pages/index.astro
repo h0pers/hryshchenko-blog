@@ -70,8 +70,8 @@ const jsonLd = {
     )}
   </section>
 
-  <section class="pt-16">
-    <h2 class="text-xs font-medium uppercase tracking-widest text-muted-foreground">Writing</h2>
+  <section id="writing" class="scroll-mt-14 pt-16">
+    <h2 class="font-display text-3xl font-bold tracking-tighter">Writing</h2>
     <PostList posts={pages[0]} nextUrl={pages.length > 1 ? listingUrl(2) : undefined} />
     <PostFeed client:visible />
   </section>

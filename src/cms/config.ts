@@ -7,6 +7,7 @@ import type { CmsConfig } from '@sveltia/cms'
 // stored values are the ../../assets/... paths Astro's image() schema expects.
 const BLOG_MEDIA = '../../assets/blog'
 const HOME_MEDIA = '../../assets/home'
+const PROJECTS_MEDIA = '../../assets/projects'
 // Site settings live in src/data/site.json, one level up from src/assets/;
 // src/lib/site-images.js resolves these paths at build time.
 const SITE_MEDIA = '../assets/site'
@@ -78,6 +79,119 @@ export function cmsConfig(siteUrl: string): CmsConfig {
             hint: 'Overrides the excerpt in search and social previews.',
           },
           { name: 'body', label: 'Body', widget: 'markdown' },
+        ],
+      },
+      {
+        name: 'projects',
+        label: 'Projects',
+        label_singular: 'Project',
+        folder: 'src/content/projects',
+        extension: 'md',
+        format: 'frontmatter',
+        create: true,
+        // The file name is the slug, i.e. the case-study URL /projects/<slug>/.
+        slug: '{{slug}}',
+        media_folder: PROJECTS_MEDIA,
+        public_folder: PROJECTS_MEDIA,
+        sortable_fields: ['title', 'startDate', 'order'],
+        summary: '{{title}} ({{status}})',
+        fields: [
+          { name: 'title', label: 'Title', widget: 'string' },
+          {
+            name: 'summary',
+            label: 'Summary',
+            widget: 'text',
+            maxlength: 280,
+            hint: 'One or two sentences shown on the project card.',
+          },
+          {
+            name: 'tech',
+            label: 'Tech',
+            widget: 'list',
+            required: false,
+            default: [],
+            hint: 'Languages, frameworks and tools, comma-separated.',
+          },
+          {
+            name: 'role',
+            label: 'Role',
+            widget: 'string',
+            required: false,
+            hint: 'e.g. Solo developer, Backend lead.',
+          },
+          {
+            name: 'status',
+            label: 'Status',
+            widget: 'select',
+            options: [
+              { label: 'Active', value: 'active' },
+              { label: 'Maintained', value: 'maintained' },
+              { label: 'Archived', value: 'archived' },
+            ],
+            default: 'active',
+          },
+          { name: 'startDate', label: 'Start date', widget: 'datetime', type: 'date', required: false },
+          {
+            name: 'endDate',
+            label: 'End date',
+            widget: 'datetime',
+            type: 'date',
+            required: false,
+            hint: 'Leave empty for ongoing projects ("present").',
+          },
+          { name: 'repoUrl', label: 'Repository URL', widget: 'string', type: 'url', required: false },
+          { name: 'liveUrl', label: 'Live URL', widget: 'string', type: 'url', required: false },
+          { name: 'cover', label: 'Cover image', widget: 'image', required: false },
+          {
+            name: 'coverAlt',
+            label: 'Cover alt text',
+            widget: 'string',
+            required: false,
+            hint: 'Describes the cover for screen readers. Defaults to the title.',
+          },
+          {
+            name: 'featured',
+            label: 'Featured',
+            widget: 'boolean',
+            default: false,
+            hint: 'Featured projects are listed first.',
+          },
+          {
+            name: 'order',
+            label: 'Order',
+            widget: 'number',
+            value_type: 'int',
+            required: false,
+            hint: 'Lower numbers come first; empty sorts after numbered projects, newest start date first.',
+          },
+          {
+            name: 'draft',
+            label: 'Draft',
+            widget: 'boolean',
+            default: false,
+            hint: 'Drafts are kept out of the site.',
+          },
+          {
+            name: 'seoTitle',
+            label: 'SEO title',
+            widget: 'string',
+            required: false,
+            hint: 'Overrides the title in search and social previews.',
+          },
+          {
+            name: 'description',
+            label: 'SEO description',
+            widget: 'text',
+            required: false,
+            hint: 'Overrides the summary in search and social previews.',
+          },
+          {
+            name: 'body',
+            label: 'Case study',
+            widget: 'markdown',
+            required: false,
+            hint: "Optional. Leave empty for a card-only project. Suggested headings: Problem, Approach, Challenges, Outcome, What I'd do differently.",
+          },
         ],
       },
       {
