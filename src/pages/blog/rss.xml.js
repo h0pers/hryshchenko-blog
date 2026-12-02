@@ -1,6 +1,6 @@
 // RSS feed at /blog/rss.xml (same URL as the old Django feed): latest 20 posts.
 import rss from '@astrojs/rss'
-import site from '@/data/site.json'
+import site from '@/lib/site'
 import { getPublishedPosts } from '@/lib/posts'
 import { getFaviconSet } from '@/lib/site-images'
 import { postUrl, url } from '@/lib/urls'

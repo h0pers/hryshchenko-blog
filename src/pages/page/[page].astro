@@ -5,7 +5,7 @@
 import type { GetStaticPaths } from 'astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PostList from '@/components/PostList.astro'
-import site from '@/data/site.json'
+import site from '@/lib/site'
 import { getPublishedPosts, paginate } from '@/lib/posts'
 import { listingUrl } from '@/lib/urls'
 
